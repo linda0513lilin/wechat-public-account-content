@@ -203,6 +203,62 @@ class Store:
         with self.connect() as conn:
             return [dict(row) for row in conn.execute(sql, params).fetchall()]
 
+    def collection_candidates(
+        self,
+        *,
+        since_ts: int,
+        account_allowlist: tuple[str, ...] = (),
+        limit: int = 50,
+        retry_errors: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Return recent articles whose public body still needs to be collected."""
+        sql = """
+            SELECT a.*, f.account_name
+            FROM articles a
+            JOIN feeds f ON f.account_key = a.account_key
+            WHERE a.publish_time >= ?
+              AND a.content_status != 'success'
+        """
+        params: list[Any] = [since_ts]
+        if not retry_errors:
+            sql += " AND a.content_status != 'error'"
+        if account_allowlist:
+            placeholders = ",".join("?" for _ in account_allowlist)
+            sql += f" AND f.account_name IN ({placeholders})"
+            params.extend(account_allowlist)
+        sql += " ORDER BY a.publish_time DESC, a.title ASC LIMIT ?"
+        params.append(max(1, int(limit)))
+        with self.connect() as conn:
+            return [dict(row) for row in conn.execute(sql, params).fetchall()]
+
+    def export_articles(
+        self,
+        *,
+        since_ts: int,
+        account_allowlist: tuple[str, ...] = (),
+        success_only: bool = True,
+        limit: int | None = None,
+    ) -> list[dict[str, Any]]:
+        sql = """
+            SELECT a.*, f.account_name
+            FROM articles a
+            JOIN feeds f ON f.account_key = a.account_key
+            WHERE a.publish_time >= ?
+        """
+        params: list[Any] = [since_ts]
+        if success_only:
+            sql += " AND a.content_status = 'success'"
+        if account_allowlist:
+            placeholders = ",".join("?" for _ in account_allowlist)
+            sql += f" AND f.account_name IN ({placeholders})"
+            params.extend(account_allowlist)
+        sql += " ORDER BY a.publish_time DESC, a.title ASC"
+        if limit is not None:
+            sql += " LIMIT ?"
+            params.append(max(1, int(limit)))
+        with self.connect() as conn:
+            return [dict(row) for row in conn.execute(sql, params).fetchall()]
+
     def update_content(
         self,
         article_id: str,

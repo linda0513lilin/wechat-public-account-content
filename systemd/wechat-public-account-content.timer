@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect third-party WeChat public-account content periodically
+
+[Timer]
+OnCalendar=*-*-* *:00:00
+Persistent=true
+Unit=wechat-public-account-content.service
+
+[Install]
+WantedBy=timers.target

@@ -60,6 +60,13 @@ class FetchConfig:
 
 
 @dataclass(frozen=True)
+class CollectConfig:
+    lookback_hours: int = 168
+    max_articles: int = 50
+    retry_errors: bool = False
+
+
+@dataclass(frozen=True)
 class SelectionConfig:
     lookback_hours: int = 36
     max_articles: int = 8
@@ -109,6 +116,7 @@ class Config:
     path: Path
     paths: PathsConfig
     discovery: DiscoveryConfig = field(default_factory=DiscoveryConfig)
+    collect: CollectConfig = field(default_factory=CollectConfig)
     fetch: FetchConfig = field(default_factory=FetchConfig)
     selection: SelectionConfig = field(default_factory=SelectionConfig)
     llm: LLMConfig = field(default_factory=LLMConfig)
@@ -190,6 +198,13 @@ class Config:
             user_agent=str(fetch_raw.get("user_agent", FetchConfig.user_agent)),
         )
 
+        collect_raw = section("collect")
+        collect = CollectConfig(
+            lookback_hours=int(collect_raw.get("lookback_hours", 168)),
+            max_articles=int(collect_raw.get("max_articles", 50)),
+            retry_errors=bool(collect_raw.get("retry_errors", False)),
+        )
+
         selection_raw = section("selection")
         selection = SelectionConfig(
             lookback_hours=int(selection_raw.get("lookback_hours", 36)),
@@ -243,6 +258,7 @@ class Config:
             path=config_path,
             paths=paths,
             discovery=discovery,
+            collect=collect,
             fetch=fetch,
             selection=selection,
             llm=llm,

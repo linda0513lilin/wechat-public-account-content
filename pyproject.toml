@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "wechat-card-digest"
-version = "0.1.1"
-description = "Collect third-party WeChat public-account content and generate a local daily digest"
+name = "wechat-public-account-content"
+version = "0.2.0"
+description = "Collect third-party WeChat public-account content into SQLite and JSONL"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -32,6 +32,7 @@ pdf = ["reportlab>=4.1"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
+wechat-public-account-content = "wechat_card_digest.cli:main"
 wechat-card-digest = "wechat_card_digest.cli:main"
 
 [tool.setuptools.packages.find]

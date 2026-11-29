@@ -30,6 +30,12 @@ delay_seconds = 1.5
 min_content_chars = 200
 user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
+[collect]
+# Core content collection: no selection, no LLM, and no delivery.
+lookback_hours = 168
+max_articles = 50
+retry_errors = false
+
 [selection]
 lookback_hours = 36
 max_articles = 8

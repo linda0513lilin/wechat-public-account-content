@@ -18,6 +18,7 @@
 ```text
 data/cards.db
 data/cards.jsonl
+data/articles.jsonl
 data/mirror/
 data/reports/
 ```
@@ -26,7 +27,7 @@ data/reports/
 
 ## 数据最小化
 
-抓正文时只请求入选文章的公开 URL。默认只保留：
+内容采集默认只请求 `[collect]` 时间窗口内的第三方公开文章 URL。默认只保留：
 
 - 标题；
 - 公开链接；
@@ -39,7 +40,7 @@ data/reports/
 
 ## 外发边界
 
-只有开启模型或 Webhook 时才会外发内容：
+核心采集和 JSONL 导出都在本地完成，不会自动外发。只有启用可选的日报层并配置模型或 Webhook 时才会外发内容：
 
 - 模型会收到入选文章的标题、来源和正文片段。
 - Webhook 会收到最终 Markdown。

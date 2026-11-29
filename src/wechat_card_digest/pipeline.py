@@ -120,6 +120,112 @@ def fetch_selected_content(
     return ready
 
 
+def collect_content(
+    config: Config,
+    *,
+    force_discovery: bool = False,
+    lookback_hours: int | None = None,
+    limit: int | None = None,
+    retry_errors: bool | None = None,
+) -> dict[str, Any]:
+    """Collect third-party article bodies without selection, an LLM, or delivery."""
+    discovery = discover(config, force=force_discovery)
+    store = Store(config.paths.database)
+    current = int(time.time())
+    lookback = config.collect.lookback_hours if lookback_hours is None else lookback_hours
+    max_articles = config.collect.max_articles if limit is None else limit
+    should_retry = config.collect.retry_errors if retry_errors is None else retry_errors
+    articles = store.collection_candidates(
+        since_ts=current - lookback * 3600,
+        account_allowlist=config.discovery.account_allowlist,
+        limit=max_articles,
+        retry_errors=should_retry,
+    )
+    succeeded = 0
+    failed = 0
+    outcomes: list[dict[str, Any]] = []
+    for index, article in enumerate(articles):
+        try:
+            fetched = fetch_article(str(article["url"]), config.fetch)
+        except Exception as exc:  # noqa: BLE001
+            failed += 1
+            error = f"{type(exc).__name__}: {exc}"
+            store.update_content(
+                str(article["id"]), content="", status="error", error=error
+            )
+            outcomes.append(
+                {
+                    "title": article["title"],
+                    "account_name": article["account_name"],
+                    "status": "error",
+                    "error": error,
+                }
+            )
+        else:
+            succeeded += 1
+            store.update_content(
+                str(article["id"]), content=fetched.content, status="success"
+            )
+            outcomes.append(
+                {
+                    "title": article["title"],
+                    "account_name": article["account_name"],
+                    "status": "success",
+                    "content_chars": len(fetched.content),
+                }
+            )
+        if index + 1 < len(articles) and config.fetch.delay_seconds > 0:
+            time.sleep(config.fetch.delay_seconds)
+    return {
+        "status": "success" if failed == 0 else "partial",
+        "discovery": discovery,
+        "attempted": len(articles),
+        "content_success": succeeded,
+        "content_failed": failed,
+        "lookback_hours": lookback,
+        "limit": max_articles,
+        "retry_errors": should_retry,
+        "database": str(config.paths.database),
+        "articles": outcomes,
+    }
+
+
+def write_articles_jsonl(path: Path, articles: list[dict[str, Any]]) -> int:
+    text = "".join(json.dumps(article, ensure_ascii=False) + "\n" for article in articles)
+    atomic_write_text(path, text)
+    return len(articles)
+
+
+def export_content(
+    config: Config,
+    *,
+    output: Path | None = None,
+    since_hours: int = 168,
+    include_pending: bool = False,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    """Export collected content as portable JSONL for arbitrary downstream consumers."""
+    config.ensure_directories()
+    store = Store(config.paths.database)
+    store.initialize()
+    output_path = (output or config.paths.work_dir / "articles.jsonl").expanduser().resolve()
+    articles = store.export_articles(
+        since_ts=int(time.time()) - since_hours * 3600,
+        account_allowlist=config.discovery.account_allowlist,
+        success_only=not include_pending,
+        limit=limit,
+    )
+    count = write_articles_jsonl(output_path, articles)
+    return {
+        "status": "success",
+        "output": str(output_path),
+        "articles": count,
+        "since_hours": since_hours,
+        "include_pending": include_pending,
+        "bytes": output_path.stat().st_size,
+    }
+
+
 def generate_report(
     config: Config,
     *,
@@ -232,12 +338,23 @@ def create_demo(output_dir: Path) -> dict[str, Any]:
     ]
     store.upsert_cards(cards)
     candidates = store.candidates(since_ts=now - 86400)
+    for article in candidates:
+        body = (
+            f"Synthetic body for {article['title']}. "
+            "This offline fixture demonstrates third-party public-account content collection. "
+            * 4
+        )
+        store.update_content(article["id"], content=body, status="success")
+    collected = store.export_articles(since_ts=now - 86400)
+    content_path = output_dir / "articles.jsonl"
+    write_articles_jsonl(content_path, collected)
     report = render_extractive(candidates, report_date=local_now().date())
     report_path = output_dir / f"{local_now().date().isoformat()}.md"
     atomic_write_text(report_path, report)
     return {
         "status": "success",
         "database": str(db_path),
+        "content": str(content_path),
         "report": str(report_path),
         "articles": len(candidates),
         "sha256": hashlib.sha256(report.encode("utf-8")).hexdigest(),
