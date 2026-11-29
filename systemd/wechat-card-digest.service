@@ -1,5 +1,5 @@
 [Unit]
-Description=Generate the local WeChat card daily digest
+Description=Collect third-party WeChat public-account content and generate the daily digest
 After=network-online.target
 Wants=network-online.target
 

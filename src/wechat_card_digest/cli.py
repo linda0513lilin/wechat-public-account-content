@@ -67,7 +67,7 @@ font_bold = "/path/to/NotoSansCJK-Bold.ttc"
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="wechat-card-digest",
-        description="Local-first WeChat public-account card discovery and daily digest pipeline.",
+        description="Discover third-party WeChat public-account content and build a daily digest.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command", required=True)

@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wechat-card-digest"
-version = "0.1.0"
-description = "Local-first WeChat public-account card discovery and daily digest pipeline"
+version = "0.1.1"
+description = "Collect third-party WeChat public-account content and generate a local daily digest"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "WeChat Card Digest contributors" }]
+authors = [{ name = "Public Account Digest contributors" }]
 keywords = ["wechat", "rss", "digest", "sqlite", "automation"]
 classifiers = [
   "Development Status :: 3 - Alpha",

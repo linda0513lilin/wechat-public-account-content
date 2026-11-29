@@ -1,5 +1,5 @@
 [Unit]
-Description=Run the WeChat card daily digest once per day
+Description=Run the third-party WeChat public-account digest once per day
 
 [Timer]
 OnCalendar=*-*-* 17:30:00
