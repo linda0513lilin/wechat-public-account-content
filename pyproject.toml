@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wechat-public-account-content"
-version = "0.2.1"
-description = "Recover third-party WeChat public-account articles after the backend list API fails"
+version = "0.2.2"
+description = "Automatically collect article content from third-party WeChat Official Accounts"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

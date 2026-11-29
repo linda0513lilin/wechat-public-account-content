@@ -1,5 +1,7 @@
 # 第三方公众号内容获取
 
+**Automatically collect article content from third-party WeChat Official Accounts.**
+
 微信收紧公众号后台的文章列表接口后，`/cgi-bin/appmsgpublish`、`/cgi-bin/appmsg?action=list_ex` 这类跨账号文章发现方式已经不能稳定工作。继续修旧接口，解决不了“今天还能不能拿到第三方公众号文章”的问题。
 
 这个项目解决的就是这一件事：
