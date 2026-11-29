@@ -23,7 +23,9 @@ def generate_pdf(markdown: str, output: Path, config: PDFConfig) -> Path:
         from reportlab.pdfbase.ttfonts import TTFont
         from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
     except ImportError as exc:
-        raise RuntimeError("install the PDF extra: pip install 'wechat-card-digest[pdf]'") from exc
+        raise RuntimeError(
+            "install the PDF extra: pip install 'wechat-public-account-content[pdf]'"
+        ) from exc
     if not config.font_regular or not config.font_regular.is_file():
         raise RuntimeError("pdf.font_regular must point to an existing CJK font")
     pdfmetrics.registerFont(TTFont("DigestRegular", str(config.font_regular)))

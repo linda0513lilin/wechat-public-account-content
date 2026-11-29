@@ -4,7 +4,7 @@ Description=Optional: run the daily digest once per day
 [Timer]
 OnCalendar=*-*-* 17:30:00
 Persistent=false
-Unit=wechat-card-digest.service
+Unit=wechat-public-account-content-digest.service
 
 [Install]
 WantedBy=timers.target

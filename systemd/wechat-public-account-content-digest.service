@@ -1,0 +1,15 @@
+[Unit]
+Description=Optional: generate a daily digest from collected third-party content
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.config/wechat-public-account-content
+EnvironmentFile=-%h/.config/wechat-public-account-content/environment
+ExecStart=%h/.local/bin/wechat-public-account-content run --config %h/.config/wechat-public-account-content/config.toml
+TimeoutStartSec=30min
+Nice=10
+
+[Install]
+WantedBy=default.target

@@ -79,8 +79,8 @@ demo-output/YYYY-MM-DD.md   # 可选日报示例
 要求 Python 3.11 或更高版本，并准备一台已经登录微信桌面客户端的 Linux 机器。
 
 ```bash
-git clone https://github.com/linda0513lilin/wechat-card-digest.git
-cd wechat-card-digest
+git clone https://github.com/linda0513lilin/wechat-public-account-content.git
+cd wechat-public-account-content
 python3.11 -m venv .venv
 . .venv/bin/activate
 pip install .
