@@ -1,0 +1,60 @@
+# Copy this file to config.toml and replace the example paths.
+# Never commit config.toml, keys, databases, cookies, webhooks, or generated reports.
+
+[paths]
+# All relative paths are resolved against this file's directory.
+work_dir = "./data"
+reports_dir = "./data/reports"
+
+# Preferred mode: point this at a directory containing already decrypted,
+# read-only biz_message_*.db files. The extractor opens them with mode=ro.
+message_dir = "/path/to/decrypted/wechat/message"
+
+# Optional mode: decrypt one encrypted biz_message database into work_dir/mirror.
+# Leave encrypted_source empty when message_dir is already usable.
+encrypted_source = ""
+key_file = ""
+key_name = "message/biz_message_0.db"
+
+[discovery]
+# 4096-byte pages, 80 reserved bytes, and a 16-byte IV match the tested
+# WeChat 4.x WCDB page layout. Change these only if your local format differs.
+encrypted_page_size = 4096
+encrypted_reserve_size = 80
+max_decompressed_bytes = 67108864
+account_allowlist = []
+
+[fetch]
+timeout_seconds = 30
+delay_seconds = 1.5
+min_content_chars = 200
+user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+[selection]
+lookback_hours = 36
+max_articles = 8
+min_articles = 1
+same_source_limit = 1
+# First pass takes at most one article per source, later passes fill remaining
+# slots up to same_source_limit. Ranking uses keywords plus recency.
+high_value_keywords = ["政策", "发布", "启动", "试点", "中标", "采购", "融资", "开源", "大模型", "智能体"]
+downrank_keywords = ["报名", "直播预告", "活动预告", "招聘", "日历"]
+
+[llm]
+enabled = true
+base_url = "https://api.openai.com/v1"
+model = "gpt-4.1-mini"
+api_key_env = "OPENAI_API_KEY"
+temperature = 0.2
+timeout_seconds = 180
+
+[delivery]
+# none | generic | dingtalk
+webhook_provider = "none"
+webhook_url_env = "DIGEST_WEBHOOK_URL"
+dingtalk_secret_env = "DINGTALK_SECRET"
+
+[pdf]
+enabled = false
+font_regular = "/path/to/NotoSansCJK-Regular.ttc"
+font_bold = "/path/to/NotoSansCJK-Bold.ttc"

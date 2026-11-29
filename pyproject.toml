@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wechat-card-digest"
+version = "0.1.0"
+description = "Local-first WeChat public-account card discovery and daily digest pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "WeChat Card Digest contributors" }]
+keywords = ["wechat", "rss", "digest", "sqlite", "automation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Text Processing",
+]
+dependencies = [
+  "cryptography>=42",
+  "zstandard>=0.22",
+]
+
+[project.optional-dependencies]
+pdf = ["reportlab>=4.1"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+wechat-card-digest = "wechat_card_digest.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
